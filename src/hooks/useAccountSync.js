@@ -69,8 +69,8 @@ export function useAccountSync(holster, user, host, code) {
           })
           if (!shared) break
 
-          const oldSecret = await holster.SEA.secret(oldEpub, user.is)
-          const secret = await holster.SEA.secret(epub, user.is)
+          const oldSecret = await holster.SEA.secret({epub: oldEpub}, user.is)
+          const secret = await holster.SEA.secret({epub}, user.is)
           const update = {}
           for (const [key, oldEnc] of Object.entries(shared)) {
             if (!key) continue

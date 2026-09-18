@@ -1,3 +1,11 @@
+import {webcrypto} from "crypto"
+if (!globalThis.crypto) {
+  globalThis.crypto = {}
+}
+if (!globalThis.crypto.subtle) {
+  globalThis.crypto.subtle = webcrypto.subtle
+}
+
 import "@testing-library/jest-dom"
 import {afterEach, vi} from "vitest"
 import {cleanup} from "@testing-library/react"

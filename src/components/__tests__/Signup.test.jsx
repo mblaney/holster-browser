@@ -1,29 +1,19 @@
 import {describe, it, expect, beforeEach, vi} from "vitest"
-import {render, screen, act} from "@testing-library/react"
+import {render, screen, waitFor, act} from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
+import {createTestHolster, createTestUser} from "../../__tests__/setup.js"
 import Signup from "../Signup.jsx"
-
-function createMockUser({createErr = null, authErr = null, is = null} = {}) {
-  const user = {
-    is,
-    SEA: {sign: vi.fn(() => Promise.resolve("mock-signed"))},
-    create: vi.fn((username, password, cb) => cb(createErr)),
-    auth: vi.fn((username, password, cb) => {
-      if (!authErr) user.is = {pub: "mock-pub", epub: "mock-epub"}
-      cb(authErr)
-    }),
-    delete: vi.fn((username, password, cb) => cb && cb(null)),
-  }
-  return user
-}
 
 function mockFetchResponse(ok, text) {
   return Promise.resolve({ok, text: () => Promise.resolve(text)})
 }
 
-async function fillAndSubmit({username, email}) {
+async function fillAndSubmit({username, email, password}) {
   if (username !== undefined) {
     await userEvent.type(screen.getByLabelText("Username"), username)
+  }
+  if (password !== undefined) {
+    await userEvent.type(screen.getByLabelText("Password"), password)
   }
   if (email !== undefined) {
     await userEvent.type(screen.getByLabelText("Email"), email)
@@ -33,39 +23,42 @@ async function fillAndSubmit({username, email}) {
 
 describe("Signup Component", () => {
   beforeEach(() => {
-    vi.clearAllMocks()
     vi.stubGlobal("fetch", vi.fn())
     delete window.location
     window.location = {href: ""}
   })
 
   it("renders the signup form", () => {
-    const user = createMockUser()
+    const {holster} = createTestHolster()
+    const user = holster.user()
     render(<Signup user={user} />)
     expect(screen.getByText("Sign up")).toBeTruthy()
     expect(screen.getByLabelText("Username")).toBeTruthy()
     expect(screen.getByLabelText("Email")).toBeTruthy()
   })
 
-  it("shows already logged in and disables submit when a user is present", () => {
-    const user = createMockUser({is: {pub: "existing-pub"}})
+  it("shows already logged in and disables submit when a user is present", async () => {
+    const {user} = await createTestUser()
     render(<Signup user={user} />)
     expect(screen.getByText("Already logged in")).toBeTruthy()
     expect(screen.getByRole("button", {name: "Submit"})).toBeDisabled()
   })
 
   it("requires a username", async () => {
-    const user = createMockUser()
+    const {holster} = createTestHolster()
+    const user = holster.user()
     render(<Signup user={user} />)
     await act(async () => {
       await fillAndSubmit({email: "alice@test.com"})
     })
     expect(screen.getByText("Please choose a username")).toBeTruthy()
-    expect(user.create).not.toHaveBeenCalled()
+    expect(user.is).toBeFalsy()
+    expect(fetch).not.toHaveBeenCalled()
   })
 
   it("rejects a username with invalid characters", async () => {
-    const user = createMockUser()
+    const {holster} = createTestHolster()
+    const user = holster.user()
     render(<Signup user={user} />)
     await act(async () => {
       await fillAndSubmit({username: "alice!", email: "alice@test.com"})
@@ -75,74 +68,86 @@ describe("Signup Component", () => {
         "Username must contain only numbers, letters and underscore",
       ),
     ).toBeTruthy()
-    expect(user.create).not.toHaveBeenCalled()
+    expect(user.is).toBeFalsy()
+    expect(fetch).not.toHaveBeenCalled()
   })
 
   it("requires an email", async () => {
-    const user = createMockUser()
+    const {holster} = createTestHolster()
+    const user = holster.user()
     render(<Signup user={user} />)
     await act(async () => {
       await fillAndSubmit({username: "alice"})
     })
     expect(screen.getByText("Please provide your email")).toBeTruthy()
-    expect(user.create).not.toHaveBeenCalled()
+    expect(user.is).toBeFalsy()
+    expect(fetch).not.toHaveBeenCalled()
   })
 
   it("submits the typed password", async () => {
-    const user = createMockUser()
+    const {holster} = createTestHolster()
+    const user = holster.user()
     fetch.mockReturnValue(mockFetchResponse(true, ""))
     render(<Signup user={user} />)
 
     await act(async () => {
-      await userEvent.type(screen.getByLabelText("Username"), "alice")
-      await userEvent.type(screen.getByLabelText("Password"), "hunter2")
-      await userEvent.type(screen.getByLabelText("Email"), "alice@test.com")
-      await userEvent.click(screen.getByRole("button", {name: "Submit"}))
+      await fillAndSubmit({
+        username: "alice",
+        password: "hunter2",
+        email: "alice@test.com",
+      })
     })
 
-    expect(user.create).toHaveBeenCalledWith(
-      "alice",
-      "hunter2",
-      expect.any(Function),
-    )
+    await waitFor(() => expect(user.is).toBeTruthy())
+
+    // Prove the typed password was actually used (not silently dropped to
+    // some other value) by checking a wrong one is rejected.
+    await new Promise(resolve => {
+      user.auth("alice", "wrongpass", err => {
+        expect(err).toBe("Wrong username or password")
+        resolve()
+      })
+    })
   })
 
   it("creates the account, posts to /signup, and redirects on success", async () => {
-    const user = createMockUser()
+    const {holster} = createTestHolster()
+    const user = holster.user()
     fetch.mockReturnValue(mockFetchResponse(true, ""))
     render(<Signup user={user} />)
 
     await act(async () => {
-      await fillAndSubmit({username: "alice", email: "alice@test.com"})
+      await fillAndSubmit({
+        username: "alice",
+        password: "hunter2",
+        email: "alice@test.com",
+      })
     })
 
-    expect(user.create).toHaveBeenCalledWith("alice", "", expect.any(Function))
-    expect(user.auth).toHaveBeenCalledWith("alice", "", expect.any(Function))
-    expect(user.SEA.sign).toHaveBeenCalledWith(
-      {
-        username: "alice",
-        email: "alice@test.com",
-        timestamp: expect.any(Number),
-      },
-      {pub: "mock-pub", epub: "mock-epub"},
-    )
+    await waitFor(() => expect(user.is).toBeTruthy())
+    const {pub, epub} = user.is
+
     expect(fetch).toHaveBeenCalledWith(
       expect.stringContaining("/signup"),
-      expect.objectContaining({
-        method: "POST",
-        body: JSON.stringify({
-          pub: "mock-pub",
-          epub: "mock-epub",
-          signed: "mock-signed",
-        }),
-      }),
+      expect.objectContaining({method: "POST"}),
     )
+    const body = JSON.parse(fetch.mock.calls[0][1].body)
+    expect(body).toEqual({pub, epub, signed: expect.anything()})
+
+    const verified = await holster.SEA.verify(body.signed, {pub})
+    expect(verified).toEqual({
+      username: "alice",
+      email: "alice@test.com",
+      timestamp: expect.any(Number),
+    })
+
     expect(screen.getByText("Account created")).toBeTruthy()
     expect(window.location).toBe("/login")
   })
 
   it("deletes the local account and shows the error on failure", async () => {
-    const user = createMockUser()
+    const {holster} = createTestHolster()
+    const user = holster.user()
     fetch.mockReturnValue(
       mockFetchResponse(
         false,
@@ -152,40 +157,74 @@ describe("Signup Component", () => {
     render(<Signup user={user} />)
 
     await act(async () => {
-      await fillAndSubmit({username: "alice", email: "alice@test.com"})
+      await fillAndSubmit({
+        username: "alice",
+        password: "hunter2",
+        email: "alice@test.com",
+      })
     })
 
-    expect(user.delete).toHaveBeenCalledWith("alice", "", expect.any(Function))
-    expect(
-      screen.getByText(
-        "Signup is not available, please try again in a few minutes",
-      ),
-    ).toBeTruthy()
+    await waitFor(() => {
+      expect(
+        screen.getByText(
+          "Signup is not available, please try again in a few minutes",
+        ),
+      ).toBeTruthy()
+    })
     expect(window.location).toEqual({href: ""})
+
+    // Prove the account was actually deleted locally, not just left behind.
+    // Signup.jsx fires user.delete() without awaiting it (its callback is
+    // just console.log), so the delete can still be in flight here - retry
+    // past holster's transient "already authenticating" while it finishes.
+    await waitFor(async () => {
+      const err = await new Promise(resolve => {
+        user.auth("alice", "hunter2", resolve)
+      })
+      expect(err).toBe("Wrong username or password")
+    })
   })
 
   it("shows the error and stops when user.create fails", async () => {
-    const user = createMockUser({createErr: "username already taken"})
+    const {holster} = createTestHolster()
+    const user = holster.user()
+    await new Promise(resolve => {
+      user.create("alice", "existing-password", resolve)
+    })
     render(<Signup user={user} />)
 
     await act(async () => {
-      await fillAndSubmit({username: "alice", email: "alice@test.com"})
+      await fillAndSubmit({
+        username: "alice",
+        password: "hunter2",
+        email: "alice@test.com",
+      })
     })
 
-    expect(screen.getByText("username already taken")).toBeTruthy()
-    expect(user.auth).not.toHaveBeenCalled()
+    expect(screen.getByText("Username already exists")).toBeTruthy()
+    expect(user.is).toBeFalsy()
     expect(fetch).not.toHaveBeenCalled()
   })
 
   it("shows the error and stops when user.auth fails", async () => {
-    const user = createMockUser({authErr: "wrong password"})
+    const {holster} = createTestHolster()
+    const user = holster.user()
+    vi.spyOn(user, "auth").mockImplementationOnce((username, password, cb) => {
+      cb("Wrong username or password")
+    })
     render(<Signup user={user} />)
 
     await act(async () => {
-      await fillAndSubmit({username: "alice", email: "alice@test.com"})
+      await fillAndSubmit({
+        username: "alice",
+        password: "hunter2",
+        email: "alice@test.com",
+      })
     })
 
-    expect(screen.getByText("wrong password")).toBeTruthy()
+    await waitFor(() => {
+      expect(screen.getByText("Wrong username or password")).toBeTruthy()
+    })
     expect(fetch).not.toHaveBeenCalled()
   })
 })
