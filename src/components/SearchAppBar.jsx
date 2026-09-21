@@ -234,7 +234,7 @@ const SearchAppBar = ({
               collapsed={collapsed}
               inputRef={searchInputRef}
               placeholder="Search…"
-              inputProps={{"aria-label": "search"}}
+              inputProps={{"aria-label": "search", enterKeyHint: "search"}}
               value={searchValue}
               onChange={e => setSearchValue(e.target.value)}
               onKeyDown={e => {
