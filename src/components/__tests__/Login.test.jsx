@@ -20,18 +20,14 @@ async function createHostedAccount({
   await new Promise(resolve => user.auth(username, password, resolve))
   const host = user.is.pub
 
-  await new Promise(resolve => {
-    user
-      .get([host, "map"])
-      .next("account:" + host)
-      .put(accountCode, resolve)
-  })
-  await new Promise(resolve => {
-    user
-      .get([host, "accounts"])
-      .next(accountCode)
-      .put({pub: host, name: accountName}, resolve)
-  })
+  await user
+    .get([host, "map"])
+    .next("account:" + host)
+    .put(accountCode)
+  await user
+    .get([host, "accounts"])
+    .next(accountCode)
+    .put({pub: host, name: accountName})
 
   user.leave()
   return {holster, user, host, username, password, accountCode, accountName}
@@ -155,18 +151,14 @@ describe("Login Component", () => {
     const host = user.is.pub
     const stalePub = "some-other-pub.some-other-epub"
 
-    await new Promise(resolve => {
-      user
-        .get([host, "map"])
-        .next("account:" + host)
-        .put("acc1", resolve)
-    })
-    await new Promise(resolve => {
-      user
-        .get([host, "accounts"])
-        .next("acc1")
-        .put({pub: stalePub, name: "Alice"}, resolve)
-    })
+    await user
+      .get([host, "map"])
+      .next("account:" + host)
+      .put("acc1")
+    await user
+      .get([host, "accounts"])
+      .next("acc1")
+      .put({pub: stalePub, name: "Alice"})
     user.leave()
 
     render(<Login user={user} host={host} />)

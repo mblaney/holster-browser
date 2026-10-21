@@ -12,13 +12,11 @@ import LoginCodes from "../LoginCodes.jsx"
 async function shareCode(user, code, key, value) {
   const secret = await user.SEA.secret({epub: user.is.epub}, user.is)
   const enc = value === null ? null : await user.SEA.encrypt(value, secret)
-  await new Promise(resolve => {
-    user
-      .get([user.is.pub, "shared"])
-      .next("login_codes")
-      .next(code)
-      .put({[key]: enc}, resolve)
-  })
+  await user
+    .get([user.is.pub, "shared"])
+    .next("login_codes")
+    .next(code)
+    .put({[key]: enc})
 }
 
 describe("LoginCodes Component", () => {

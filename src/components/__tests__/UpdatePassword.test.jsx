@@ -109,9 +109,7 @@ describe("UpdatePassword Component", () => {
     )
 
     await waitFor(async () => {
-      const publicData = await new Promise(resolve => {
-        user.get("public", resolve)
-      })
+      const publicData = await user.get("public")
       expect(publicData?.favoriteColor).toBe("blue")
     })
 

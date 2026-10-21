@@ -26,15 +26,11 @@ const Login = ({user, host}) => {
     if (!user.is) return
 
     setMessage("Credentials verified, looking up account...")
-    const code = await new Promise(res => {
-      user.get([host, "map"]).next("account:" + user.is.pub, res)
-    })
+    const code = await user.get([host, "map"]).next("account:" + user.is.pub)
     if (!code) return
 
     setMessage("Account found, verifying details...")
-    const account = await new Promise(res => {
-      user.get([host, "accounts"]).next(code, res)
-    })
+    const account = await user.get([host, "accounts"]).next(code)
     if (!account) return
 
     if (account.pub !== user.is.pub) {

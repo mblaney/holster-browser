@@ -12,9 +12,7 @@ export function useAccountSync(holster, user, host, code) {
       setAccountsReady(true)
 
       // Check accounts against the users list of contacts.
-      const c = await new Promise(res => {
-        user.get("public").next("contacts", res)
-      })
+      const c = await user.get("public").next("contacts")
       if (!c) return
 
       for (const [accountCode, account] of Object.entries(accounts)) {
@@ -39,34 +37,26 @@ export function useAccountSync(holster, user, host, code) {
           // If the public key has changed for this contact then store their
           // new account details and re-share encrypted data with them to
           // help restore their account.
-          const err = await new Promise(res => {
-            user
-              .get("public")
-              .next("contacts")
-              .next(contactCode)
-              .put(check, res)
-          })
-          if (err) console.error(err)
+          await user
+            .get("public")
+            .next("contacts")
+            .next(contactCode)
+            .put(check)
+            .catch(err => console.error(err))
 
-          const oldEpub = await new Promise(res => {
-            user.get([contact.pub, "epub"], res)
-          })
+          const oldEpub = await user.get([contact.pub, "epub"])
           if (!oldEpub) {
             console.error("User not found for old public key")
             break
           }
 
-          const epub = await new Promise(res => {
-            user.get([check.pub, "epub"], res)
-          })
+          const epub = await user.get([check.pub, "epub"])
           if (!epub) {
             console.error("User not found for new public key")
             break
           }
 
-          const shared = await new Promise(res => {
-            user.get("shared").next(contactCode, res)
-          })
+          const shared = await user.get("shared").next(contactCode)
           if (!shared) break
 
           const oldSecret = await holster.SEA.secret({epub: oldEpub}, user.is)
@@ -80,10 +70,11 @@ export function useAccountSync(holster, user, host, code) {
             update[key] = enc
           }
           if (Object.keys(update).length !== 0) {
-            const err = await new Promise(res => {
-              user.get("shared").next(contactCode).put(update, res)
-            })
-            if (err) console.error(err)
+            await user
+              .get("shared")
+              .next(contactCode)
+              .put(update)
+              .catch(err => console.error(err))
           }
         }
         // Add the new contact if we referred them.

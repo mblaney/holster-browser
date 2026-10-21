@@ -21,47 +21,37 @@ describe("useAccountSync", () => {
 
     // The host's own record of this contact's account, already migrated to
     // the new key.
-    await new Promise(resolve => {
-      user
-        .get([host, "accounts"])
-        .next(contactCode)
-        .put({pub: newAccount.pub}, resolve)
-    })
+    await user
+      .get([host, "accounts"])
+      .next(contactCode)
+      .put({pub: newAccount.pub})
 
     // This user's own previously-recorded (now stale) copy of the contact.
-    await new Promise(resolve => {
-      user
-        .get("public")
-        .next("contacts")
-        .next(contactCode)
-        .put({pub: oldAccount.pub}, resolve)
-    })
+    await user
+      .get("public")
+      .next("contacts")
+      .next(contactCode)
+      .put({pub: oldAccount.pub})
 
     // Something previously shared with the contact, encrypted for their old
     // key.
     const oldSecret = await holster.SEA.secret(oldAccount, user.is)
     const oldEnc = await holster.SEA.encrypt("secret data", oldSecret)
-    await new Promise(resolve => {
-      user.get("shared").next(contactCode).put({someKey: oldEnc}, resolve)
-    })
+    await user.get("shared").next(contactCode).put({someKey: oldEnc})
 
     renderHook(() => useAccountSync(holster, user, host, code))
 
     const newSecret = await holster.SEA.secret(newAccount, user.is)
 
     await waitFor(async () => {
-      const shared = await new Promise(resolve => {
-        user.get("shared").next(contactCode, resolve)
-      })
+      const shared = await user.get("shared").next(contactCode)
       expect(shared?.someKey).toBeTruthy()
       expect(await holster.SEA.decrypt(shared.someKey, newSecret)).toBe(
         "secret data",
       )
     })
 
-    const shared = await new Promise(resolve => {
-      user.get("shared").next(contactCode, resolve)
-    })
+    const shared = await user.get("shared").next(contactCode)
     expect(await holster.SEA.decrypt(shared.someKey, oldSecret)).toBe(null)
   })
 })
