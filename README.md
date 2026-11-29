@@ -24,6 +24,7 @@ import {
   EditCache,
   SearchAppBar,
   useAccountSync,
+  useDataKey,
 } from "@mblaney/holster-browser"
 ```
 
@@ -133,3 +134,22 @@ const accountsReady = useAccountSync(holster, user, host, code)
 ```
 
 Returns a boolean that becomes `true` once the accounts list has been received for the first time.
+
+#### useDataKey
+
+A hook that returns the data key holster-router shares with the account when its `dataKeys` option is set, or `null` until it's available. Use it to encrypt the account's own data so only the account and the host can read it. The host re-shares the key after a password reset, so the data stays readable with the account's new keys.
+
+The key is in SEA's pair format, so it can be passed straight to `SEA.encrypt` and `SEA.decrypt`:
+
+```jsx
+const dataKey = useDataKey(holster, user, host, code)
+
+const enc = await holster.SEA.encrypt({url}, dataKey)
+const data = await holster.SEA.decrypt(enc, dataKey)
+```
+
+To use a value as a key without revealing it, `SEA.work` with one iteration and the data key gives the same id for the value each time. One iteration of PBKDF2 is an HMAC keyed with the data key, so the id can't be matched to the value without it:
+
+```jsx
+const {epriv: id} = await holster.SEA.work(dataKey.epriv, url, 1)
+```

@@ -90,12 +90,15 @@ export function useAccountSync(holster, user, host, code) {
       }
     }
 
-    user.get([host, "accounts"]).on(updateAccounts, true)
+    // Nested so this also runs when a password reset changes the pub stored
+    // for an existing code while the app is open. Without it that's only seen
+    // on the next load.
+    user.get([host, "accounts"]).on(updateAccounts, true, {nested: true})
 
     return () => {
       user.get([host, "accounts"]).off(updateAccounts)
     }
-  }, [host, code])
+  }, [holster, user, host, code])
 
   return accountsReady
 }

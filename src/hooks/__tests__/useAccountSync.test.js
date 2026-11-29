@@ -54,4 +54,49 @@ describe("useAccountSync", () => {
     const shared = await user.get("shared").next(contactCode)
     expect(await holster.SEA.decrypt(shared.someKey, oldSecret)).toBe(null)
   })
+
+  it("re-shares data when a contact's key changes while listening", async () => {
+    const {holster, user} = await createTestUser()
+    const host = user.is.pub
+    const code = "my-code"
+    const contactCode = "bob-code"
+
+    const oldAccount = await holster.SEA.pair()
+    const newAccount = await holster.SEA.pair()
+    await publishEpub(holster, oldAccount)
+    await publishEpub(holster, newAccount)
+
+    // The host's record and this user's contact start out matching.
+    await user
+      .get([host, "accounts"])
+      .next(contactCode)
+      .put({pub: oldAccount.pub})
+    await user
+      .get("public")
+      .next("contacts")
+      .next(contactCode)
+      .put({pub: oldAccount.pub})
+
+    const oldSecret = await holster.SEA.secret(oldAccount, user.is)
+    const oldEnc = await holster.SEA.encrypt("secret data", oldSecret)
+    await user.get("shared").next(contactCode).put({someKey: oldEnc})
+
+    const {result} = renderHook(() => useAccountSync(holster, user, host, code))
+    await waitFor(() => expect(result.current).toBe(true))
+
+    // The contact migrates to a new key in place, after the hook has
+    // already seen their account.
+    await user
+      .get([host, "accounts"])
+      .next(contactCode)
+      .put({pub: newAccount.pub})
+
+    const newSecret = await holster.SEA.secret(newAccount, user.is)
+    await waitFor(async () => {
+      const shared = await user.get("shared").next(contactCode)
+      expect(await holster.SEA.decrypt(shared.someKey, newSecret)).toBe(
+        "secret data",
+      )
+    })
+  })
 })
