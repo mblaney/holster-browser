@@ -1,5 +1,5 @@
 import {describe, it, expect, beforeEach, vi} from "vitest"
-import {render, screen, waitFor, act} from "@testing-library/react"
+import {render, screen, waitFor} from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import {createTestHolster, publishData} from "../../__tests__/setup.js"
 import UpdatePassword from "../UpdatePassword.jsx"
@@ -51,12 +51,10 @@ describe("UpdatePassword Component", () => {
     const {holster} = createTestHolster()
     const user = holster.user()
     render(<UpdatePassword user={user} />)
-    await act(async () => {
-      await fillAndSubmit({
-        username: "",
-        newPassword: "newpass1",
-        repeatPassword: "newpass1",
-      })
+    await fillAndSubmit({
+      username: "",
+      newPassword: "newpass1",
+      repeatPassword: "newpass1",
     })
     expect(screen.getByText("Please choose a username")).toBeTruthy()
     expect(user.is).toBeFalsy()
@@ -67,9 +65,7 @@ describe("UpdatePassword Component", () => {
     const {holster} = createTestHolster()
     const user = holster.user()
     render(<UpdatePassword user={user} current="alice" />)
-    await act(async () => {
-      await fillAndSubmit({newPassword: "newpass1", repeatPassword: "other"})
-    })
+    await fillAndSubmit({newPassword: "newpass1", repeatPassword: "other"})
     expect(screen.getByText("Passwords do not match")).toBeTruthy()
     expect(user.is).toBeFalsy()
     expect(fetch).not.toHaveBeenCalled()
@@ -85,9 +81,7 @@ describe("UpdatePassword Component", () => {
     fetch.mockReturnValue(mockFetchResponse(true, oldAccount.pub))
     render(<UpdatePassword user={user} current="alice" code="c1" reset="r1" />)
 
-    await act(async () => {
-      await fillAndSubmit({newPassword: "newpass1", repeatPassword: "newpass1"})
-    })
+    await fillAndSubmit({newPassword: "newpass1", repeatPassword: "newpass1"})
 
     await waitFor(() => expect(user.is).toBeTruthy())
     const {pub, epub} = user.is
@@ -138,9 +132,7 @@ describe("UpdatePassword Component", () => {
       />,
     )
 
-    await act(async () => {
-      await fillAndSubmit({newPassword: "newpass2", repeatPassword: "newpass2"})
-    })
+    await fillAndSubmit({newPassword: "newpass2", repeatPassword: "newpass2"})
 
     await waitFor(() => expect(user.is).toBeTruthy())
     await waitFor(async () => {
@@ -158,9 +150,7 @@ describe("UpdatePassword Component", () => {
     fetch.mockReturnValue(mockFetchResponse(true, ""))
     render(<UpdatePassword user={user} current="alice.9" />)
 
-    await act(async () => {
-      await fillAndSubmit({newPassword: "newpass1", repeatPassword: "newpass1"})
-    })
+    await fillAndSubmit({newPassword: "newpass1", repeatPassword: "newpass1"})
 
     expect(screen.getByText("Too many password resets")).toBeTruthy()
     expect(user.is).toBeFalsy()
@@ -172,11 +162,9 @@ describe("UpdatePassword Component", () => {
     const user = holster.user()
     render(<UpdatePassword user={user} current="alice" />)
 
-    await act(async () => {
-      // Leaving both password fields blank still satisfies the "must
-      // match" check, but real holster rejects an empty password outright.
-      await userEvent.click(screen.getByRole("button", {name: "Submit"}))
-    })
+    // Leaving both password fields blank still satisfies the "must
+    // match" check, but real holster rejects an empty password outright.
+    await userEvent.click(screen.getByRole("button", {name: "Submit"}))
 
     expect(screen.getByText("Please provide a password")).toBeTruthy()
     expect(user.is).toBeFalsy()
@@ -191,9 +179,7 @@ describe("UpdatePassword Component", () => {
     })
     render(<UpdatePassword user={user} current="alice" />)
 
-    await act(async () => {
-      await fillAndSubmit({newPassword: "newpass1", repeatPassword: "newpass1"})
-    })
+    await fillAndSubmit({newPassword: "newpass1", repeatPassword: "newpass1"})
 
     await waitFor(() => {
       expect(screen.getByText("Wrong username or password")).toBeTruthy()
@@ -207,9 +193,7 @@ describe("UpdatePassword Component", () => {
     fetch.mockReturnValue(mockFetchResponse(false, "Update is not available"))
     render(<UpdatePassword user={user} current="alice" />)
 
-    await act(async () => {
-      await fillAndSubmit({newPassword: "newpass1", repeatPassword: "newpass1"})
-    })
+    await fillAndSubmit({newPassword: "newpass1", repeatPassword: "newpass1"})
 
     await waitFor(() => {
       expect(screen.getByText("Update is not available")).toBeTruthy()

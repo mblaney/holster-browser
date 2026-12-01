@@ -1,5 +1,5 @@
 import {describe, it, expect, beforeEach, vi} from "vitest"
-import {render, screen, act} from "@testing-library/react"
+import {render, screen} from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import HomeIcon from "@mui/icons-material/Home"
 import SearchAppBar from "../SearchAppBar.jsx"
@@ -27,9 +27,7 @@ describe("SearchAppBar Component", () => {
       />,
     )
     expect(screen.queryByText("MyApp")).toBeNull()
-    await act(async () => {
-      await userEvent.click(screen.getByText("My Project"))
-    })
+    await userEvent.click(screen.getByText("My Project"))
     expect(onTitleClick).toHaveBeenCalled()
   })
 
@@ -44,9 +42,7 @@ describe("SearchAppBar Component", () => {
         setMode={() => {}}
       />,
     )
-    await act(async () => {
-      await userEvent.click(screen.getByLabelText("home"))
-    })
+    await userEvent.click(screen.getByLabelText("home"))
     expect(onHomeClick).toHaveBeenCalled()
     expect(window.location).toEqual({href: ""})
 
@@ -58,9 +54,7 @@ describe("SearchAppBar Component", () => {
         setMode={() => {}}
       />,
     )
-    await act(async () => {
-      await userEvent.click(screen.getByLabelText("home"))
-    })
+    await userEvent.click(screen.getByLabelText("home"))
     expect(window.location).toBe("/")
   })
 
@@ -76,22 +70,16 @@ describe("SearchAppBar Component", () => {
     )
     const input = screen.getByLabelText("search")
 
-    await act(async () => {
-      await userEvent.type(input, "ab{Enter}")
-    })
+    await userEvent.type(input, "ab{Enter}")
     expect(onSearch).not.toHaveBeenCalled()
 
-    await act(async () => {
-      await userEvent.type(input, "c{Enter}")
-    })
+    await userEvent.type(input, "c{Enter}")
     expect(onSearch).toHaveBeenCalledWith("abc")
   })
 
   it("navigates to a search URL when no onSearch handler is given", async () => {
     render(<SearchAppBar name="MyApp" mode="light" setMode={() => {}} />)
-    await act(async () => {
-      await userEvent.type(screen.getByLabelText("search"), "abc{Enter}")
-    })
+    await userEvent.type(screen.getByLabelText("search"), "abc{Enter}")
     expect(window.location).toBe("/?search=abc")
   })
 
@@ -106,9 +94,7 @@ describe("SearchAppBar Component", () => {
       />,
     )
     const input = screen.getByLabelText("search")
-    await act(async () => {
-      await userEvent.type(input, "abc{Escape}")
-    })
+    await userEvent.type(input, "abc{Escape}")
     expect(input.value).toBe("")
     expect(onSearch).toHaveBeenCalledWith("")
   })
@@ -124,9 +110,7 @@ describe("SearchAppBar Component", () => {
         setMode={() => {}}
       />,
     )
-    await act(async () => {
-      await userEvent.click(screen.getByLabelText("clear search"))
-    })
+    await userEvent.click(screen.getByLabelText("clear search"))
     expect(screen.getByLabelText("search").value).toBe("")
     expect(onSearch).toHaveBeenCalledWith("")
   })
@@ -144,16 +128,12 @@ describe("SearchAppBar Component", () => {
       />,
     )
     const input = screen.getByLabelText("search")
-    await act(async () => {
-      await userEvent.type(input, "ab")
-    })
+    await userEvent.type(input, "ab")
     expect(onSearchChange).toHaveBeenLastCalledWith("ab")
     // Typing alone doesn't search.
     expect(onSearch).not.toHaveBeenCalled()
 
-    await act(async () => {
-      await userEvent.click(screen.getByLabelText("clear search"))
-    })
+    await userEvent.click(screen.getByLabelText("clear search"))
     expect(onSearchChange).toHaveBeenLastCalledWith("")
   })
 
@@ -190,9 +170,7 @@ describe("SearchAppBar Component", () => {
     // doesn't evaluate that media query, so getByRole treats it as
     // inaccessible. Reach the underlying input directly instead.
     const checkbox = container.querySelector('input[type="checkbox"]')
-    await act(async () => {
-      await userEvent.click(checkbox)
-    })
+    await userEvent.click(checkbox)
     expect(setMode).toHaveBeenCalledWith("dark")
     expect(sessionStorage.getItem("mode")).toBe("dark")
   })
@@ -210,13 +188,9 @@ describe("SearchAppBar Component", () => {
     // The mobile menu (kept mounted but hidden) also contains an "Account"
     // item with the same label - the desktop icon button is the first one.
     const [accountButton] = screen.getAllByLabelText("account of current user")
-    await act(async () => {
-      await userEvent.click(accountButton)
-    })
+    await userEvent.click(accountButton)
     const logOutItem = await screen.findByRole("menuitem", {name: "Log out"})
-    await act(async () => {
-      await userEvent.click(logOutItem)
-    })
+    await userEvent.click(logOutItem)
     expect(onClick).toHaveBeenCalled()
   })
 })

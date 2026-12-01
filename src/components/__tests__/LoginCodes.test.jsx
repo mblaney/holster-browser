@@ -1,5 +1,5 @@
 import {describe, it, expect, vi} from "vitest"
-import {render, screen, waitFor, act} from "@testing-library/react"
+import {render, screen, waitFor} from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import {createTestUser} from "../../__tests__/setup.js"
 import LoginCodes from "../LoginCodes.jsx"
@@ -108,9 +108,7 @@ describe("LoginCodes Component", () => {
       expect(screen.getByDisplayValue("ABC123")).toBeTruthy()
     })
 
-    await act(async () => {
-      await userEvent.click(screen.getByLabelText("copy login code"))
-    })
+    await userEvent.click(screen.getByLabelText("copy login code"))
     expect(selectSpy).toHaveBeenCalled()
 
     selectSpy.mockRestore()

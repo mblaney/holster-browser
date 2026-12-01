@@ -1,5 +1,5 @@
 import {describe, it, expect, beforeEach, vi} from "vitest"
-import {render, screen, act} from "@testing-library/react"
+import {render, screen} from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import ResetPassword from "../ResetPassword.jsx"
 
@@ -27,9 +27,7 @@ describe("ResetPassword Component", () => {
 
   it("requires an email", async () => {
     render(<ResetPassword />)
-    await act(async () => {
-      await userEvent.click(screen.getByRole("button", {name: "Submit"}))
-    })
+    await userEvent.click(screen.getByRole("button", {name: "Submit"}))
     expect(screen.getByText("Please provide your email")).toBeTruthy()
     expect(fetch).not.toHaveBeenCalled()
   })
@@ -38,11 +36,9 @@ describe("ResetPassword Component", () => {
     fetch.mockReturnValue(mockFetchResponse(true, "Check your email"))
     render(<ResetPassword />)
 
-    await act(async () => {
-      await userEvent.type(screen.getByLabelText("Email"), "alice@test.com")
-      await userEvent.type(screen.getByLabelText("Login code"), "abc123")
-      await userEvent.click(screen.getByRole("button", {name: "Submit"}))
-    })
+    await userEvent.type(screen.getByLabelText("Email"), "alice@test.com")
+    await userEvent.type(screen.getByLabelText("Login code"), "abc123")
+    await userEvent.click(screen.getByRole("button", {name: "Submit"}))
 
     expect(fetch).toHaveBeenCalledWith(
       expect.stringContaining("/reset-password"),

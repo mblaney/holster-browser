@@ -1,5 +1,5 @@
 import {describe, it, expect, beforeEach, vi} from "vitest"
-import {render, screen, waitFor, act} from "@testing-library/react"
+import {render, screen, waitFor} from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import {createTestHolster, createTestUser} from "../../__tests__/setup.js"
 import Signup from "../Signup.jsx"
@@ -48,9 +48,7 @@ describe("Signup Component", () => {
     const {holster} = createTestHolster()
     const user = holster.user()
     render(<Signup user={user} />)
-    await act(async () => {
-      await fillAndSubmit({email: "alice@test.com"})
-    })
+    await fillAndSubmit({email: "alice@test.com"})
     expect(screen.getByText("Please choose a username")).toBeTruthy()
     expect(user.is).toBeFalsy()
     expect(fetch).not.toHaveBeenCalled()
@@ -60,9 +58,7 @@ describe("Signup Component", () => {
     const {holster} = createTestHolster()
     const user = holster.user()
     render(<Signup user={user} />)
-    await act(async () => {
-      await fillAndSubmit({username: "alice!", email: "alice@test.com"})
-    })
+    await fillAndSubmit({username: "alice!", email: "alice@test.com"})
     expect(
       screen.getByText(
         "Username must contain only numbers, letters and underscore",
@@ -76,9 +72,7 @@ describe("Signup Component", () => {
     const {holster} = createTestHolster()
     const user = holster.user()
     render(<Signup user={user} />)
-    await act(async () => {
-      await fillAndSubmit({username: "alice"})
-    })
+    await fillAndSubmit({username: "alice"})
     expect(screen.getByText("Please provide your email")).toBeTruthy()
     expect(user.is).toBeFalsy()
     expect(fetch).not.toHaveBeenCalled()
@@ -90,12 +84,10 @@ describe("Signup Component", () => {
     fetch.mockReturnValue(mockFetchResponse(true, ""))
     render(<Signup user={user} />)
 
-    await act(async () => {
-      await fillAndSubmit({
-        username: "alice",
-        password: "hunter2",
-        email: "alice@test.com",
-      })
+    await fillAndSubmit({
+      username: "alice",
+      password: "hunter2",
+      email: "alice@test.com",
     })
 
     await waitFor(() => expect(user.is).toBeTruthy())
@@ -116,12 +108,10 @@ describe("Signup Component", () => {
     fetch.mockReturnValue(mockFetchResponse(true, ""))
     render(<Signup user={user} />)
 
-    await act(async () => {
-      await fillAndSubmit({
-        username: "alice",
-        password: "hunter2",
-        email: "alice@test.com",
-      })
+    await fillAndSubmit({
+      username: "alice",
+      password: "hunter2",
+      email: "alice@test.com",
     })
 
     await waitFor(() => expect(user.is).toBeTruthy())
@@ -156,12 +146,10 @@ describe("Signup Component", () => {
     )
     render(<Signup user={user} />)
 
-    await act(async () => {
-      await fillAndSubmit({
-        username: "alice",
-        password: "hunter2",
-        email: "alice@test.com",
-      })
+    await fillAndSubmit({
+      username: "alice",
+      password: "hunter2",
+      email: "alice@test.com",
     })
 
     await waitFor(() => {
@@ -193,12 +181,10 @@ describe("Signup Component", () => {
     })
     render(<Signup user={user} />)
 
-    await act(async () => {
-      await fillAndSubmit({
-        username: "alice",
-        password: "hunter2",
-        email: "alice@test.com",
-      })
+    await fillAndSubmit({
+      username: "alice",
+      password: "hunter2",
+      email: "alice@test.com",
     })
 
     expect(screen.getByText("Username already exists")).toBeTruthy()
@@ -214,12 +200,10 @@ describe("Signup Component", () => {
     })
     render(<Signup user={user} />)
 
-    await act(async () => {
-      await fillAndSubmit({
-        username: "alice",
-        password: "hunter2",
-        email: "alice@test.com",
-      })
+    await fillAndSubmit({
+      username: "alice",
+      password: "hunter2",
+      email: "alice@test.com",
     })
 
     await waitFor(() => {

@@ -1,5 +1,5 @@
 import {describe, it, expect, beforeEach, vi} from "vitest"
-import {render, screen, waitFor, act} from "@testing-library/react"
+import {render, screen, waitFor} from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import {createTestHolster} from "../../__tests__/setup.js"
 import Login from "../Login.jsx"
@@ -74,9 +74,7 @@ describe("Login Component", () => {
     localStorage.setItem("host", "something")
     render(<Login user={holster.user()} host={null} />)
 
-    await act(async () => {
-      await userEvent.click(screen.getByRole("button", {name: "Submit"}))
-    })
+    await userEvent.click(screen.getByRole("button", {name: "Submit"}))
 
     expect(screen.getByText("Host not available")).toBeTruthy()
     expect(localStorage.getItem("host")).toBeNull()
@@ -90,9 +88,7 @@ describe("Login Component", () => {
       await createHostedAccount()
     render(<Login user={user} host={host} />)
 
-    await act(async () => {
-      await fillAndSubmit({username, password})
-    })
+    await fillAndSubmit({username, password})
 
     await waitFor(() => expect(window.location).toBe("/"))
 
@@ -109,10 +105,8 @@ describe("Login Component", () => {
       await createHostedAccount()
     render(<Login user={user} host={host} />)
 
-    await act(async () => {
-      await userEvent.click(screen.getByLabelText("Stay logged in"))
-      await fillAndSubmit({username, password})
-    })
+    await userEvent.click(screen.getByLabelText("Stay logged in"))
+    await fillAndSubmit({username, password})
 
     await waitFor(() => expect(window.location).toBe("/"))
 
@@ -127,9 +121,7 @@ describe("Login Component", () => {
     // A real auth attempt against a nonexistent username takes ~1s here.
     // Starting from a ".8" suffix reaches the give-up branch (increment
     // hits 10) after one real retry instead of ten.
-    await act(async () => {
-      await fillAndSubmit({username: "nobody.8", password: "whatever"})
-    })
+    await fillAndSubmit({username: "nobody.8", password: "whatever"})
 
     await waitFor(
       () => {
@@ -162,9 +154,7 @@ describe("Login Component", () => {
     user.leave()
 
     render(<Login user={user} host={host} />)
-    await act(async () => {
-      await fillAndSubmit({username: "alice.8", password: "hunter2"})
-    })
+    await fillAndSubmit({username: "alice.8", password: "hunter2"})
 
     // The mismatch reuses the "Wrong username or password" message, which
     // also triggers the same username-variant retry as a wrong password.
@@ -186,9 +176,7 @@ describe("Login Component", () => {
     localStorage.setItem("host", "something")
     render(<Login user={user} host="some-host" />)
 
-    await act(async () => {
-      await fillAndSubmit({username: "alice", password: "hunter2"})
-    })
+    await fillAndSubmit({username: "alice", password: "hunter2"})
 
     await waitFor(() => {
       expect(

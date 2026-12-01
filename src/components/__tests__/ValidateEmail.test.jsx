@@ -1,5 +1,5 @@
 import {describe, it, expect, beforeEach, vi} from "vitest"
-import {render, screen, act, waitFor} from "@testing-library/react"
+import {act, render, screen, waitFor} from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import ValidateEmail from "../ValidateEmail.jsx"
 
@@ -24,9 +24,7 @@ describe("ValidateEmail Component", () => {
     fetch.mockReturnValue(mockFetchResponse(true, "Email validated"))
     render(<ValidateEmail code="abc123" validate="token456" />)
 
-    await act(async () => {
-      await userEvent.click(screen.getByRole("button", {name: "Validate"}))
-    })
+    await userEvent.click(screen.getByRole("button", {name: "Validate"}))
 
     expect(fetch).toHaveBeenCalledWith(
       expect.stringContaining("/validate-email"),
@@ -44,9 +42,7 @@ describe("ValidateEmail Component", () => {
     fetch.mockReturnValue(mockFetchResponse(false, "Invalid or expired link"))
     render(<ValidateEmail />)
 
-    await act(async () => {
-      await userEvent.click(screen.getByRole("button", {name: "Validate"}))
-    })
+    await userEvent.click(screen.getByRole("button", {name: "Validate"}))
 
     expect(fetch).toHaveBeenCalledWith(
       expect.stringContaining("/validate-email"),
@@ -57,7 +53,7 @@ describe("ValidateEmail Component", () => {
     )
     expect(screen.getByText("Invalid or expired link")).toBeTruthy()
 
-    await new Promise(resolve => setTimeout(resolve, 1100))
+    await act(() => new Promise(resolve => setTimeout(resolve, 1100)))
     expect(window.location).toEqual({href: ""})
   })
 })

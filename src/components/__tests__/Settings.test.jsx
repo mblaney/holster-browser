@@ -1,5 +1,5 @@
 import {describe, it, expect, beforeEach} from "vitest"
-import {render, screen, waitFor, act} from "@testing-library/react"
+import {render, screen, waitFor} from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import {createTestUser} from "../../__tests__/setup.js"
 import Settings from "../Settings.jsx"
@@ -61,10 +61,8 @@ describe("Settings Component", () => {
   it("requires the current password", async () => {
     const {user} = await createTestUser()
     render(<Settings user={user} mode="light" setMode={() => {}} />)
-    await act(async () => {
-      await userEvent.type(screen.getByLabelText("New Password"), "newpass1")
-      await userEvent.click(screen.getByRole("button", {name: "Submit"}))
-    })
+    await userEvent.type(screen.getByLabelText("New Password"), "newpass1")
+    await userEvent.click(screen.getByRole("button", {name: "Submit"}))
     expect(
       screen.getByText("Please provide your current password"),
     ).toBeTruthy()
@@ -73,13 +71,11 @@ describe("Settings Component", () => {
   it("requires a new password", async () => {
     const {user} = await createTestUser()
     render(<Settings user={user} mode="light" setMode={() => {}} />)
-    await act(async () => {
-      await userEvent.type(
-        screen.getByLabelText("Current Password"),
-        "testpassword",
-      )
-      await userEvent.click(screen.getByRole("button", {name: "Submit"}))
-    })
+    await userEvent.type(
+      screen.getByLabelText("Current Password"),
+      "testpassword",
+    )
+    await userEvent.click(screen.getByRole("button", {name: "Submit"}))
     expect(screen.getByText("Please provide a new password")).toBeTruthy()
   })
 
@@ -87,14 +83,12 @@ describe("Settings Component", () => {
     const {user} = await createTestUser()
     render(<Settings user={user} mode="light" setMode={() => {}} />)
 
-    await act(async () => {
-      await userEvent.type(
-        screen.getByLabelText("Current Password"),
-        "testpassword",
-      )
-      await userEvent.type(screen.getByLabelText("New Password"), "newpass1")
-      await userEvent.click(screen.getByRole("button", {name: "Submit"}))
-    })
+    await userEvent.type(
+      screen.getByLabelText("Current Password"),
+      "testpassword",
+    )
+    await userEvent.type(screen.getByLabelText("New Password"), "newpass1")
+    await userEvent.click(screen.getByRole("button", {name: "Submit"}))
 
     await waitFor(() => {
       expect(screen.getByText("Password updated")).toBeTruthy()
@@ -119,11 +113,9 @@ describe("Settings Component", () => {
     const {user} = await createTestUser()
     render(<Settings user={user} mode="light" setMode={() => {}} />)
 
-    await act(async () => {
-      await userEvent.type(screen.getByLabelText("Current Password"), "wrong")
-      await userEvent.type(screen.getByLabelText("New Password"), "newpass1")
-      await userEvent.click(screen.getByRole("button", {name: "Submit"}))
-    })
+    await userEvent.type(screen.getByLabelText("Current Password"), "wrong")
+    await userEvent.type(screen.getByLabelText("New Password"), "newpass1")
+    await userEvent.click(screen.getByRole("button", {name: "Submit"}))
 
     await waitFor(() => {
       expect(screen.getByText("Wrong username or password")).toBeTruthy()

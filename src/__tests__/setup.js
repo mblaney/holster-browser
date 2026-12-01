@@ -2,7 +2,6 @@ import fs from "fs/promises"
 import {afterAll} from "vitest"
 import {Server} from "mock-socket"
 import Holster from "@mblaney/holster/src/holster.js"
-import {graph} from "@mblaney/holster/src/utils.js"
 
 const testUsername = "testuser"
 const testPassword = "testpassword"
@@ -60,10 +59,7 @@ export async function createTestUser() {
 // public data is something you look up, not something you need to be
 // logged in as.
 export async function publishData(holster, pair, data) {
-  const timestamp = Date.now()
-  const sig = await holster.SEA.signTimestamp(timestamp, pair)
-  const soul = "~" + pair.pub
-  const graphData = graph(soul, data, sig, pair.pub, timestamp)
+  const graphData = await holster.SEA.signProperties("~" + pair.pub, data, pair)
   await new Promise((resolve, reject) => {
     holster.wire.put(graphData, err =>
       err ? reject(new Error(err)) : resolve(),

@@ -80,7 +80,9 @@ const Register = ({user}) => {
               .then(res => {
                 setDisabledButton(false)
                 if (!res.ok) {
-                  user.delete(username, password, console.log)
+                  user.delete(username, password, err => {
+                    if (err) console.error(err)
+                  })
                   setMessage(res.text)
                   return
                 }

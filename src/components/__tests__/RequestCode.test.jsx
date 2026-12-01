@@ -1,5 +1,5 @@
 import {describe, it, expect, beforeEach, vi} from "vitest"
-import {render, screen, act} from "@testing-library/react"
+import {render, screen} from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import RequestCode from "../RequestCode.jsx"
 
@@ -20,9 +20,7 @@ describe("RequestCode Component", () => {
 
   it("requires an email", async () => {
     render(<RequestCode />)
-    await act(async () => {
-      await userEvent.click(screen.getByRole("button", {name: "Submit"}))
-    })
+    await userEvent.click(screen.getByRole("button", {name: "Submit"}))
     expect(screen.getByText("Please provide your email")).toBeTruthy()
     expect(fetch).not.toHaveBeenCalled()
   })
@@ -31,10 +29,8 @@ describe("RequestCode Component", () => {
     fetch.mockReturnValue(mockFetchResponse(true, "Login code sent"))
     render(<RequestCode />)
 
-    await act(async () => {
-      await userEvent.type(screen.getByLabelText("Email"), "alice@test.com")
-      await userEvent.click(screen.getByRole("button", {name: "Submit"}))
-    })
+    await userEvent.type(screen.getByLabelText("Email"), "alice@test.com")
+    await userEvent.click(screen.getByRole("button", {name: "Submit"}))
 
     expect(fetch).toHaveBeenCalledWith(
       expect.stringContaining("/request-login-code"),
@@ -51,10 +47,8 @@ describe("RequestCode Component", () => {
     fetch.mockReturnValue(mockFetchResponse(false, "Email not found"))
     render(<RequestCode />)
 
-    await act(async () => {
-      await userEvent.type(screen.getByLabelText("Email"), "alice@test.com")
-      await userEvent.click(screen.getByRole("button", {name: "Submit"}))
-    })
+    await userEvent.type(screen.getByLabelText("Email"), "alice@test.com")
+    await userEvent.click(screen.getByRole("button", {name: "Submit"}))
 
     expect(screen.getByText("Email not found")).toBeTruthy()
     expect(screen.getByLabelText("Email").value).toBe("alice@test.com")

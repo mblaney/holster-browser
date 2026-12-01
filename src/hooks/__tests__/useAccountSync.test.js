@@ -1,5 +1,5 @@
 import {describe, it, expect} from "vitest"
-import {renderHook, waitFor} from "@testing-library/react"
+import {act, renderHook, waitFor} from "@testing-library/react"
 import {createTestUser, publishEpub} from "../../__tests__/setup.js"
 import {useAccountSync} from "../useAccountSync.js"
 
@@ -39,9 +39,8 @@ describe("useAccountSync", () => {
     const oldEnc = await holster.SEA.encrypt("secret data", oldSecret)
     await user.get("shared").next(contactCode).put({someKey: oldEnc})
 
-    renderHook(() => useAccountSync(holster, user, host, code))
-
     const newSecret = await holster.SEA.secret(newAccount, user.is)
+    renderHook(() => useAccountSync(holster, user, host, code))
 
     await waitFor(async () => {
       const shared = await user.get("shared").next(contactCode)
@@ -86,12 +85,11 @@ describe("useAccountSync", () => {
 
     // The contact migrates to a new key in place, after the hook has
     // already seen their account.
-    await user
-      .get([host, "accounts"])
-      .next(contactCode)
-      .put({pub: newAccount.pub})
-
     const newSecret = await holster.SEA.secret(newAccount, user.is)
+    await act(() =>
+      user.get([host, "accounts"]).next(contactCode).put({pub: newAccount.pub}),
+    )
+
     await waitFor(async () => {
       const shared = await user.get("shared").next(contactCode)
       expect(await holster.SEA.decrypt(shared.someKey, newSecret)).toBe(

@@ -1,5 +1,5 @@
 import {describe, it, expect, beforeEach, vi} from "vitest"
-import {render, screen, waitFor, act} from "@testing-library/react"
+import {render, screen, waitFor} from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import {createTestHolster} from "../../__tests__/setup.js"
 import Register from "../Register.jsx"
@@ -57,9 +57,7 @@ describe("Register Component", () => {
     const {holster} = createTestHolster()
     const user = holster.user()
     render(<Register user={user} />)
-    await act(async () => {
-      await fillAndSubmit({email: "alice@test.com"})
-    })
+    await fillAndSubmit({email: "alice@test.com"})
     expect(screen.getByText("Please choose a username")).toBeTruthy()
     expect(user.is).toBeFalsy()
     expect(fetch).not.toHaveBeenCalled()
@@ -69,9 +67,7 @@ describe("Register Component", () => {
     const {holster} = createTestHolster()
     const user = holster.user()
     render(<Register user={user} />)
-    await act(async () => {
-      await fillAndSubmit({username: "alice!", email: "alice@test.com"})
-    })
+    await fillAndSubmit({username: "alice!", email: "alice@test.com"})
     expect(
       screen.getByText(
         "Username must contain only numbers, letters and underscore",
@@ -85,9 +81,7 @@ describe("Register Component", () => {
     const {holster} = createTestHolster()
     const user = holster.user()
     render(<Register user={user} />)
-    await act(async () => {
-      await fillAndSubmit({username: "alice"})
-    })
+    await fillAndSubmit({username: "alice"})
     expect(screen.getByText("Please provide your email")).toBeTruthy()
     expect(user.is).toBeFalsy()
     expect(fetch).not.toHaveBeenCalled()
@@ -99,13 +93,11 @@ describe("Register Component", () => {
     fetch.mockReturnValue(mockFetchResponse(false, "Invalid login code"))
     render(<Register user={user} />)
 
-    await act(async () => {
-      await fillAndSubmit({
-        username: "alice",
-        password: "hunter2",
-        email: "alice@test.com",
-        code: "bad-code",
-      })
+    await fillAndSubmit({
+      username: "alice",
+      password: "hunter2",
+      email: "alice@test.com",
+      code: "bad-code",
     })
 
     expect(fetch).toHaveBeenCalledWith(
@@ -128,13 +120,11 @@ describe("Register Component", () => {
       .mockReturnValueOnce(mockFetchResponse(true, ""))
     render(<Register user={user} />)
 
-    await act(async () => {
-      await fillAndSubmit({
-        username: "alice",
-        password: "hunter2",
-        email: "alice@test.com",
-        code: "good-code",
-      })
+    await fillAndSubmit({
+      username: "alice",
+      password: "hunter2",
+      email: "alice@test.com",
+      code: "good-code",
     })
 
     await waitFor(() => expect(user.is).toBeTruthy())
@@ -173,13 +163,11 @@ describe("Register Component", () => {
       .mockReturnValueOnce(mockFetchResponse(false, "Login code already used"))
     render(<Register user={user} />)
 
-    await act(async () => {
-      await fillAndSubmit({
-        username: "alice",
-        password: "hunter2",
-        email: "alice@test.com",
-        code: "used-code",
-      })
+    await fillAndSubmit({
+      username: "alice",
+      password: "hunter2",
+      email: "alice@test.com",
+      code: "used-code",
     })
 
     await waitFor(() => {
@@ -205,13 +193,11 @@ describe("Register Component", () => {
     fetch.mockReturnValue(mockFetchResponse(true, ""))
     render(<Register user={user} />)
 
-    await act(async () => {
-      await fillAndSubmit({
-        username: "alice",
-        password: "hunter2",
-        email: "alice@test.com",
-        code: "good-code",
-      })
+    await fillAndSubmit({
+      username: "alice",
+      password: "hunter2",
+      email: "alice@test.com",
+      code: "good-code",
     })
 
     await waitFor(() => {
