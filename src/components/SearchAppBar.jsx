@@ -81,7 +81,12 @@ const SearchAppBar = ({
   title,
   onTitleClick,
   onSearch,
+  // Called with the text as it's typed, for searching what's on the page.
+  onSearchChange,
   searchQuery,
+  searchPlaceholder = "Search…",
+  // Pages without anything to search can hide the search input.
+  showSearch = true,
   mode,
   setMode,
   menuItems,
@@ -94,8 +99,13 @@ const SearchAppBar = ({
   const [anchorEl, setAnchorEl] = useState(null)
   const [mobileMoreAnchorEl, setMobileMoreAnchorEl] = useState(null)
 
+  const changeSearch = value => {
+    setSearchValue(value)
+    onSearchChange?.(value)
+  }
+
   const handleClear = () => {
-    setSearchValue("")
+    changeSearch("")
     onSearch?.("")
     searchInputRef.current?.focus()
   }
@@ -226,6 +236,7 @@ const SearchAppBar = ({
           <Search
             collapsed={collapsed}
             onClick={() => searchInputRef.current?.focus()}
+            sx={showSearch ? undefined : {display: "none"}}
           >
             <SearchIconWrapper>
               <SearchIcon />
@@ -233,10 +244,10 @@ const SearchAppBar = ({
             <StyledInputBase
               collapsed={collapsed}
               inputRef={searchInputRef}
-              placeholder="Search…"
+              placeholder={searchPlaceholder}
               inputProps={{"aria-label": "search", enterKeyHint: "search"}}
               value={searchValue}
-              onChange={e => setSearchValue(e.target.value)}
+              onChange={e => changeSearch(e.target.value)}
               onKeyDown={e => {
                 if (e.key === "Enter") {
                   const trimmed = searchValue.trim()
@@ -253,7 +264,7 @@ const SearchAppBar = ({
                     }
                   }
                 } else if (e.key === "Escape") {
-                  setSearchValue("")
+                  changeSearch("")
                   if (onSearch) onSearch("")
                   searchInputRef.current?.blur()
                 }

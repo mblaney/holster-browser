@@ -131,6 +131,56 @@ describe("SearchAppBar Component", () => {
     expect(onSearch).toHaveBeenCalledWith("")
   })
 
+  it("calls onSearchChange as the text changes, including when cleared", async () => {
+    const onSearchChange = vi.fn()
+    const onSearch = vi.fn()
+    render(
+      <SearchAppBar
+        name="MyApp"
+        onSearch={onSearch}
+        onSearchChange={onSearchChange}
+        mode="light"
+        setMode={() => {}}
+      />,
+    )
+    const input = screen.getByLabelText("search")
+    await act(async () => {
+      await userEvent.type(input, "ab")
+    })
+    expect(onSearchChange).toHaveBeenLastCalledWith("ab")
+    // Typing alone doesn't search.
+    expect(onSearch).not.toHaveBeenCalled()
+
+    await act(async () => {
+      await userEvent.click(screen.getByLabelText("clear search"))
+    })
+    expect(onSearchChange).toHaveBeenLastCalledWith("")
+  })
+
+  it("shows the given placeholder, and can hide the search input", () => {
+    const {rerender} = render(
+      <SearchAppBar
+        name="MyApp"
+        searchPlaceholder="Search feeds…"
+        mode="light"
+        setMode={() => {}}
+      />,
+    )
+    const input = screen.getByLabelText("search")
+    expect(input).toHaveAttribute("placeholder", "Search feeds…")
+    expect(input).toBeVisible()
+
+    rerender(
+      <SearchAppBar
+        name="MyApp"
+        showSearch={false}
+        mode="light"
+        setMode={() => {}}
+      />,
+    )
+    expect(screen.getByLabelText("search")).not.toBeVisible()
+  })
+
   it("toggles light/dark mode via the switch and persists it", async () => {
     const setMode = vi.fn()
     const {container} = render(

@@ -1,4 +1,3 @@
-export {default as EditCache} from "./components/EditCache.jsx"
 export {default as RequestCode} from "./components/RequestCode.jsx"
 export {default as Signup} from "./components/Signup.jsx"
 export {default as LoginCodes} from "./components/LoginCodes.jsx"

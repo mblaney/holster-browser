@@ -10,7 +10,15 @@ import Typography from "@mui/material/Typography"
 import Visibility from "@mui/icons-material/Visibility"
 import VisibilityOff from "@mui/icons-material/VisibilityOff"
 
-const UpdatePassword = ({user, loggedIn, current, code, reset}) => {
+// migrate lists the nodes copied from the previous account to the new one.
+const UpdatePassword = ({
+  user,
+  loggedIn,
+  current,
+  code,
+  reset,
+  migrate = ["public"],
+}) => {
   const [name, setName] = useState(current ?? "")
   const [newPassword, setNewPassword] = useState("")
   const [showNewPassword, setShowNewPassword] = useState(false)
@@ -79,12 +87,16 @@ const UpdatePassword = ({user, loggedIn, current, code, reset}) => {
               return
             }
 
-            // The previous public key is returned to copy public user data.
-            user.get([res.text, "public"], data => {
-              user.get("public").put(data, err => {
-                if (err) console.error(err)
+            // The previous public key is returned to copy user data.
+            for (const node of migrate) {
+              user.get([res.text, node], data => {
+                if (!data) return
+
+                user.get(node).put(data, err => {
+                  if (err) console.error(err)
+                })
               })
-            })
+            }
 
             setMessage("Password updated")
             setTimeout(() => {

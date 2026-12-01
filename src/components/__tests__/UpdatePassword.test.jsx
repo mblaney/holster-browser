@@ -119,6 +119,36 @@ describe("UpdatePassword Component", () => {
     })
   })
 
+  it("copies the nodes listed in migrate", async () => {
+    const {holster} = createTestHolster()
+    const user = holster.user()
+    const oldAccount = await holster.SEA.pair()
+    await publishData(holster, oldAccount, {
+      public: {favoriteColor: "green"},
+      projects: {p1: {updated: 1}},
+    })
+    fetch.mockReturnValue(mockFetchResponse(true, oldAccount.pub))
+    render(
+      <UpdatePassword
+        user={user}
+        current="bob"
+        code="c2"
+        reset="r2"
+        migrate={["public", "projects"]}
+      />,
+    )
+
+    await act(async () => {
+      await fillAndSubmit({newPassword: "newpass2", repeatPassword: "newpass2"})
+    })
+
+    await waitFor(() => expect(user.is).toBeTruthy())
+    await waitFor(async () => {
+      expect((await user.get("public"))?.favoriteColor).toBe("green")
+      expect((await user.get("projects"))?.p1?.updated).toBe(1)
+    })
+  })
+
   it("retries with an incremented username suffix when it already exists, giving up after the ninth", async () => {
     const {holster} = createTestHolster()
     const user = holster.user()

@@ -21,7 +21,6 @@ import {
   UpdatePassword,
   Settings,
   LoginCodes,
-  EditCache,
   SearchAppBar,
   useAccountSync,
   useDataKey,
@@ -57,6 +56,8 @@ const appBar = {
 />
 ```
 
+`onSearch` is called when Enter is pressed with at least 3 characters, for a search that loads results. `onSearchChange` is called with the text as it's typed, for searching what's already on the page, and `searchPlaceholder` says what's searched. A page without anything to search can pass `showSearch={false}` to hide the input. The input keeps its own text, so give the app bar a different `key` on each page to start it empty.
+
 #### Auth components
 
 `Login`, `Register`, `Signup`, `RequestCode`, `ValidateEmail`, `ResetPassword`, and `UpdatePassword` render only their own form content (fields, submit button, status message) — no page container, card, or app bar. This keeps holster-browser out of the business of page layout, so each app is free to wrap them however it likes, including its own home nav or logo.
@@ -65,17 +66,19 @@ const appBar = {
 
 Each component's props:
 
-| Component        | Props                                          |
-| ---------------- | ---------------------------------------------- |
-| `Login`          | `user`, `host`                                 |
-| `Register`       | `user`                                         |
-| `Signup`         | `user`                                         |
-| `RequestCode`    | _(none)_                                       |
-| `ValidateEmail`  | `code`, `validate`                             |
-| `ResetPassword`  | `loggedIn`                                     |
-| `UpdatePassword` | `user`, `loggedIn`, `current`, `code`, `reset` |
+| Component        | Props                                                     |
+| ---------------- | --------------------------------------------------------- |
+| `Login`          | `user`, `host`                                            |
+| `Register`       | `user`                                                    |
+| `Signup`         | `user`                                                    |
+| `RequestCode`    | _(none)_                                                  |
+| `ValidateEmail`  | `code`, `validate`                                        |
+| `ResetPassword`  | `loggedIn`                                                |
+| `UpdatePassword` | `user`, `loggedIn`, `current`, `code`, `reset`, `migrate` |
 
 `ValidateEmail`'s `code`/`validate` and `UpdatePassword`'s `current`/`code`/`reset` come from the query params on the links in the sign up and reset-password emails respectively.
+
+A password reset gives the account new keys, so `UpdatePassword` copies the account's data from its previous keys. `migrate` lists the nodes to copy, and defaults to `["public"]`. Data encrypted with the account's own keys can't be read after a reset, so encrypt anything you copy with `useDataKey` instead.
 
 Wrap them in your own layout, e.g.:
 
@@ -120,10 +123,6 @@ A base settings page with name greeting, password change, and logout. Pass app-s
 #### LoginCodes
 
 Displays available login codes for sharing with new users. Returns null when no codes are available.
-
-#### EditCache
-
-Displays audio and video cache contents with options to remove individual items or clear a cache entirely.
 
 #### useAccountSync
 
