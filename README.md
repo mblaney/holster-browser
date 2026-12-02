@@ -58,6 +58,8 @@ const appBar = {
 
 `onSearch` is called when Enter is pressed with at least 3 characters, for a search that loads results. `onSearchChange` is called with the text as it's typed, for searching what's already on the page, and `searchPlaceholder` says what's searched. A page without anything to search can pass `showSearch={false}` to hide the input. The input keeps its own text, so give the app bar a different `key` on each page to start it empty.
 
+`status` shows a small glowing dot at the right of the app bar, such as a sync state. It takes a `color` and a `label`, which is shown on hover and read by screen readers, for example `status={{color: "green", label: "Up to date"}}`.
+
 #### Auth components
 
 `Login`, `Register`, `Signup`, `RequestCode`, `ValidateEmail`, `ResetPassword`, and `UpdatePassword` render only their own form content (fields, submit button, status message) — no page container, card, or app bar. This keeps holster-browser out of the business of page layout, so each app is free to wrap them however it likes, including its own home nav or logo.

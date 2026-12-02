@@ -87,6 +87,8 @@ const SearchAppBar = ({
   searchPlaceholder = "Search…",
   // Pages without anything to search can hide the search input.
   showSearch = true,
+  // Shown as a glowing dot at the right of the bar, with color and label.
+  status,
   mode,
   setMode,
   menuItems,
@@ -308,6 +310,7 @@ const SearchAppBar = ({
           <Box sx={{display: {xs: "flex", md: "none"}}}>
             <IconButton
               size="large"
+              edge="end"
               aria-label="show more"
               aria-controls={mobileMenuId}
               aria-haspopup="true"
@@ -317,6 +320,24 @@ const SearchAppBar = ({
               <MoreIcon />
             </IconButton>
           </Box>
+          {status && (
+            <Box
+              role="status"
+              aria-label={status.label}
+              title={status.label}
+              sx={{
+                width: 10,
+                height: 10,
+                alignSelf: "flex-start",
+                mt: 2,
+                mr: -1,
+                flexShrink: 0,
+                borderRadius: "50%",
+                bgcolor: status.color,
+                boxShadow: `0 0 6px 2px ${status.color}`,
+              }}
+            />
+          )}
         </Toolbar>
       </AppBar>
       <Toolbar />

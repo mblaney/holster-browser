@@ -161,6 +161,23 @@ describe("SearchAppBar Component", () => {
     expect(screen.getByLabelText("search")).not.toBeVisible()
   })
 
+  it("shows a status dot only when given", () => {
+    const {rerender} = render(
+      <SearchAppBar name="MyApp" mode="light" setMode={() => {}} />,
+    )
+    expect(screen.queryByRole("status")).toBeNull()
+
+    rerender(
+      <SearchAppBar
+        name="MyApp"
+        status={{color: "green", label: "Up to date"}}
+        mode="light"
+        setMode={() => {}}
+      />,
+    )
+    expect(screen.getByRole("status")).toHaveAttribute("title", "Up to date")
+  })
+
   it("toggles light/dark mode via the switch and persists it", async () => {
     const setMode = vi.fn()
     const {container} = render(
