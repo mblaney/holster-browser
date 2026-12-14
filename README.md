@@ -154,3 +154,29 @@ To use a value as a key without revealing it, `SEA.work` with one iteration and 
 ```jsx
 const {epriv: id} = await holster.SEA.work(dataKey.epriv, url, 1)
 ```
+
+#### Media
+
+Images, audio and video stored with holster can be given to `img`, `audio` and `video` elements as an address, so they load, stream and seek as they would from a server, and work offline once they're stored. The app's service worker answers requests for the address, and asks the page for each range, which reads it with holster from wherever this browser keeps files, fetching any of it that isn't stored yet.
+
+In the service worker, call `serveMedia()` before any other fetch handlers, so they don't answer media requests first. Calling `self.skipWaiting()` as well lets a new service worker serve media in pages that are already open, rather than waiting for every tab to close:
+
+```js
+import {serveMedia} from "@mblaney/holster-browser/src/serveMedia.js"
+
+serveMedia()
+self.skipWaiting()
+```
+
+In the app, call `useServeMedia` once, then pass a property holding a file to `mediaUrl` to get its address:
+
+```jsx
+import {mediaUrl, useServeMedia} from "@mblaney/holster-browser"
+
+useServeMedia(holster)
+
+const photo = await holster.get("media").next("photo")
+<img src={mediaUrl(photo.blob)} alt="" />
+```
+
+`mediaUrl` returns `/media/<ref>`, or `null` when the value isn't a reference to a file. A range is answered with at most 1MB, and the element asks for more as it plays.

@@ -25,7 +25,7 @@ afterAll(async () => {
 export function createTestHolster() {
   const port = 20000 + (process.pid % 500) * 100 + (nextPort++ % 100)
   const file = `holster-browser-test-${port}`
-  testDirs.push(file)
+  testDirs.push(file, `${file}-blobs`)
   const wss = new Server(`ws://localhost:${port}`)
   const holster = Holster({wss, file})
   return {holster, port, dir: file}
